@@ -77,7 +77,13 @@ private fun WorldClockScreen() {
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFFF2F5FB)) {
             Column(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 24.dp)) {
-                Text("WORLD CLOCK", color = Color(0xFF6580A5), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+                Text(
+                    "WORLD CLOCK",
+                    color = Color(0xFF6580A5),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 3.sp
+                )
                 Text("Time around the world", color = Color(0xFF172E4D), fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(20.dp))
                 Column(
@@ -94,7 +100,9 @@ private fun WorldClockScreen() {
                 Text("WORLD CITIES", color = Color(0xFF172E4D), fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(clockCities) { city -> CityClock(city, instant) }
+                    items(clockCities) { city ->
+                        CityClock(city = city, instant = instant)
+                    }
                 }
             }
         }
@@ -106,7 +114,8 @@ private fun CityClock(city: ClockCity, instant: Instant) {
     val zone = remember(city.zoneId) { ZoneId.of(city.zoneId) }
     val time = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.getDefault()).withZone(zone).format(instant)
     val date = DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault()).withZone(zone).format(instant)
-    val offset = zone.rules.getOffset(instant).id.let { if (it == "Z") "UTC+00:00" else "UTC$it" }
+    val offset = zone.rules.getOffset(instant).id.replace("Z", "UTC+00:00").let { if (it.startsWith("+") || it.startsWith("-")) "UTC$it" else it }
+
     Row(
         modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
